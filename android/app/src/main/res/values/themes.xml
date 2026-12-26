@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CookieClicker" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/cookie_dark</item>
+    </style>
+    <style name="Theme.CookieClicker.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/cookie_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.CookieClicker</item>
+    </style>
+</resources>
