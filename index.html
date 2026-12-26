@@ -20,12 +20,14 @@
     <div class="vignette"></div>
     <div class="grain"></div>
     <header class="hud-top">
-      <div class="brand"><span class="brand-mark">H</span><span>THE HOLLOW</span><i>/</i><small>NIGHT SHIFT</small></div>
-      <div class="objective"><span class="objective-dot"></span><span id="objective-text">RESTORE THE SIGNAL</span><b id="collect-count">0 <em>/ 3</em></b></div>
-      <div class="chapter">BLACKWOOD FOREST <span>·</span> 02:17 AM</div>
+      <div class="brand"><span class="brand-mark">H</span><span>ENTITY 42</span><i>/</i><small>HOUSE 02</small></div>
+      <div class="objective"><span class="objective-dot"></span><span id="objective-text">UNLOCK THE FIVE-LATCH DOOR</span><b id="collect-count">0 <em>/ 5 KEYS</em></b></div>
+      <div class="chapter">SECOND FLOOR <span>·</span> <b id="lock-count">5 LOCKS</b></div>
     </header>
     <div class="crosshair"><i></i><i></i></div>
-    <div class="signal"><span>REC</span><i></i><b id="signal-readout">NO SIGNAL</b></div>
+    <aside id="noise-meter" class="noise-meter" aria-label="Noise level"><small>NOISE</small><div id="noise-bars"><i></i><i></i><i></i><i></i><i></i></div><span id="noise-state">QUIET</span></aside>
+    <div id="hold-progress" class="hold-progress" role="progressbar" aria-label="Task hold progress"><span><b id="hold-text">HOLDING 0:07</b></span></div>
+    <div class="signal"><span>REC</span><i></i><b id="signal-readout">HOUSE 02</b></div>
     <div class="bottom-hud">
       <div class="status"><span class="status-icon">◈</span><div><small>HEART RATE</small><b id="heart-rate">72 <i>BPM</i></b></div><div class="pulse-line"><span></span></div></div>
       <div class="controls-hint"><kbd>W A S D</kbd><span>MOVE</span><kbd>SHIFT</kbd><span>RUN</span><kbd>F</kbd><span>FLASHLIGHT</span></div>
@@ -38,9 +40,9 @@
       <div class="intro-content">
         <div class="eyebrow"><span></span> A BLACKWOOD INCIDENT <span></span></div>
         <h1>THE<br><em>HOLLOW</em></h1>
-        <p class="subtitle">SOMETHING IN THE TREES KNOWS YOU'RE HERE.</p>
-        <div class="briefing"><span class="briefing-bar"></span><p>The relay stations went dark at 02:17. Find the three signal fuses and reach the ranger's gate. Stay quiet. Don't let it get close.</p></div>
-        <button id="start-button" class="primary-button"><span>ENTER THE FOREST</span><b>→</b></button>
+        <p class="subtitle">THE ENTITY ONLY MOVES WHEN IT HEARS YOU.</p>
+        <div class="briefing"><span class="briefing-bar"></span><p>Complete five hold tasks across the house to recover one key each. Hold each task for seven seconds, hide in beds or closets, and reach the five-latched exit. Running and walking leave noise behind.</p></div>
+        <button id="start-button" class="primary-button"><span>ENTER HOUSE 02</span><b>→</b></button>
         <div class="intro-foot"><span>HEADPHONES RECOMMENDED</span><span>WASD TO MOVE <i>·</i> MOUSE TO LOOK</span></div>
       </div>
       <div class="intro-coordinate">45° 18' 02.6" N<br>122° 41' 17.1" W</div>
@@ -52,7 +54,7 @@
     <section id="won" class="overlay ending hidden">
       <div class="ending-content"><div class="ending-kicker">TRANSMISSION RESTORED</div><h2>YOU MADE<br><em>IT OUT.</em></h2><p>Somewhere in the trees, a wire frame is still listening.</p><button id="win-retry-button" class="primary-button"><span>RETURN TO THE FOREST</span><b>↻</b></button><div class="ending-note">BLACKWOOD RANGER SERVICE <span>·</span> INCIDENT 017</div></div>
     </section>
-    <div class="mobile-controls" aria-label="Touch game controls"><div class="move-pad" aria-label="Movement"><button data-move="forward" aria-label="Move forward">▲</button><div><button data-move="left" aria-label="Move left">◀</button><button data-move="back" aria-label="Move backward">▼</button><button data-move="right" aria-label="Move right">▶</button></div></div><button id="mobile-run" class="mobile-action" aria-label="Hold to sprint" aria-pressed="false">RUN</button><button id="mobile-light" class="mobile-action light-action" aria-label="Toggle flashlight" aria-pressed="true">LIGHT</button></div>
+    <div class="mobile-controls" aria-label="Touch game controls"><div class="move-pad" aria-label="Movement"><button data-move="forward" aria-label="Move forward">▲</button><div><button data-move="left" aria-label="Move left">◀</button><button data-move="back" aria-label="Move backward">▼</button><button data-move="right" aria-label="Move right">▶</button></div></div><button id="mobile-run" class="mobile-action" aria-label="Hold to sprint" aria-pressed="false">RUN</button><button id="mobile-light" class="mobile-action light-action" aria-label="Toggle flashlight" aria-pressed="true">LIGHT</button><button id="mobile-crouch" class="mobile-action crouch-action" aria-label="Toggle crouch" aria-pressed="false">DUCK</button><button id="mobile-interact" class="mobile-action interact-action" aria-label="Interact or hold task">USE</button></div>
   </main>
   <script type="module" src="game.js"></script>
 </body>
