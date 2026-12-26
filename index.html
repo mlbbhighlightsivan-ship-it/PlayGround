@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#080b0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>The Last Night — Saint Agnes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game" aria-label="The Last Night horror survival game">
+    <canvas id="view" aria-label="First person view of an abandoned hospital"></canvas>
+    <div id="grain"></div><div id="vignette"></div><div id="danger-glow"></div>
+    <div id="hud" class="hidden">
+      <div class="topline"><div class="chapter"><span class="live-dot"></span> SAINT AGNES · NIGHT SHIFT</div><button id="pauseBtn" class="icon-btn" aria-label="Pause">Ⅱ</button></div>
+      <div class="objective"><span class="objective-mark">✳</span><div><small>CURRENT OBJECTIVE</small><strong id="objectiveText">Find the ward key</strong></div></div>
+      <div id="prompt" class="prompt"></div>
+      <div class="crosshair"><i></i><i></i></div>
+      <div class="inventory"><div class="inventory-card"><span class="inv-icon">▰</span><div><b id="keyCount">0 / 2</b><small>KEYCARDS</small></div></div><div class="inventory-card battery-card"><span class="inv-icon">ϟ</span><div class="battery-meter"><b id="batteryCount">82%</b><small>FLASHLIGHT</small><span class="meter"><i id="batteryBar"></i></span></div></div></div>
+      <div class="mobile-controls">
+        <div id="stickZone" class="stick-zone"><div class="stick-base"><div id="stick" class="stick"></div></div><span>MOVE</span></div>
+        <div id="lookZone" class="look-zone"></div>
+        <div class="action-cluster"><button id="flashBtn" class="action-btn flashlight" aria-label="Toggle flashlight"><span>⌁</span><small>LIGHT</small></button><button id="crouchBtn" class="action-btn" aria-label="Crouch"><span>↓</span><small>CROUCH</small></button><button id="sprintBtn" class="action-btn sprint" aria-label="Sprint"><span>»</span><small>RUN</small></button><button id="jumpBtn" class="action-btn" aria-label="Jump"><span>↟</span><small>JUMP</small></button><button id="interactBtn" class="action-btn interact" aria-label="Interact"><span>◉</span><small>USE</small></button></div>
+      </div>
+    </div>
+    <section id="menu" class="screen">
+      <div class="menu-backdrop"></div><div class="menu-content">
+        <div class="brand-kicker"><span></span> A FIRST-PERSON SURVIVAL EXPERIENCE <span></span></div>
+        <h1>THE LAST<br><em>NIGHT</em></h1><p class="subtitle">SAINT AGNES HOSPITAL · 02:17 AM</p>
+        <p class="intro">The power is failing. Something is walking the halls.<br>Find the two keycards. Get out before dawn.</p>
+        <button id="playBtn" class="primary-btn"><span>ENTER THE HOSPITAL</span><b>→</b></button>
+        <button id="settingsBtn" class="text-btn">SETTINGS <span>＋</span></button>
+        <div class="menu-foot"><span>HEADPHONES RECOMMENDED</span><span>WASD / TOUCH TO MOVE</span></div>
+      </div>
+    </section>
+    <section id="settings" class="modal hidden"><div class="panel"><button class="close-btn" data-close="settings">×</button><p class="panel-kicker">PREFERENCES</p><h2>Settings</h2><label class="setting-row">Graphics quality<select id="quality"><option value="low">Low · Battery saver</option><option value="medium" selected>Medium · Balanced</option><option value="high">High · Atmospheric</option></select></label><label class="setting-row">Sound volume <input id="volume" type="range" min="0" max="100" value="55"><span id="volumeLabel">55%</span></label><label class="setting-row">Look sensitivity <input id="sensitivity" type="range" min="40" max="160" value="100"><span id="sensitivityLabel">100%</span></label><p class="setting-note">Landscape play · Sound is generated locally · Progress resets when you leave.</p></div></section>
+    <section id="pauseScreen" class="screen hidden"><div class="pause-card"><p class="panel-kicker">THE NIGHT IS WAITING</p><h2>PAUSED</h2><button id="resumeBtn" class="primary-btn"><span>CONTINUE</span><b>→</b></button><button id="pauseSettingsBtn" class="text-btn">SETTINGS</button><button id="restartBtn" class="text-btn">RESTART NIGHT</button></div></section>
+    <section id="endScreen" class="screen hidden"><div class="pause-card"><p id="endKicker" class="panel-kicker">SHIFT COMPLETE</p><h2 id="endTitle">YOU MADE IT</h2><p id="endCopy" class="end-copy">The doors open to the first light of morning.</p><button id="againBtn" class="primary-btn"><span>PLAY AGAIN</span><b>→</b></button></div></section>
+    <div id="toast" class="toast"></div>
+    <div id="rotateHint" class="rotate-hint"><div class="rotate-icon">↻</div><span>Rotate your device<br>to play in landscape</span></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
