@@ -35,7 +35,7 @@
 <body>
 <div id="game">
   <div class="cloud c1"></div><div class="cloud c2"></div><div class="sun"></div><div class="ground"></div>
-  <header class="topbar"><div class="brand">MINE CLICKER<span>BLOCKY QUEST</span></div><div class="top-resource"><div class="coin-box"><div class="coin-icon"></div><span class="coin-num" id="ores">0</span></div><div class="per-sec"><span>per second</span><b id="rate">0</b></div></div></header>
+  <header class="topbar"><div class="brand">MINE CLICKER<span>BLOCKY QUEST</span></div><div class="top-resource"><div class="coin-box"><div class="coin-icon"></div><span class="coin-num" id="ores">0</span></div><div class="per-sec"><span>per second</span><b id="rate" title="Ore earned by Mining Golems and Steam Drills">0</b></div></div></header>
   <aside class="left-panel"><div class="stat-card"><div class="pick-icon"></div><div class="stat-text"><small>Best Pickaxe</small><b id="toolName">WOODEN</b></div></div></aside>
   <main class="mine-area"><div class="evolve-card"><span id="evolveName"><b>Woodland Miner</b></span></div><button class="mine-button" id="mine" aria-label="Mine block"><div class="block"></div><div class="mine-label">MINE BLOCK</div></button></main>
   <aside class="right-panel"><div class="panel-header">WORKSHOP</div><div class="upgrades" id="upgrades"></div></aside>
@@ -55,7 +55,20 @@
   ];
   const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':Math.floor(n).toLocaleString();
   function cost(d){return Math.floor(d.base*Math.pow(d.scale,state.items[d.id]))}
-  function recalc(){let c=1,g=3;state.click=1+state.items.pickaxe*c+state.items.gear*g+state.items.blast*8;state.rate=state.items.robot*2+state.items.drill*12;let core=1+state.items.core*.25;state.click=Math.floor(state.click*core);state.rate=Math.floor(state.rate*core)}
+  function recalc(){
+    // Earning comes directly from how many of each upgrade you own.
+    // Base mining starts at 1 ore per click.
+    let pickaxeOre=(state.items.pickaxe||0)*1;
+    let gearOre=(state.items.gear||0)*3;
+    let blastOre=(state.items.blast||0)*8;
+    let robotOre=(state.items.robot||0)*2;
+    let drillOre=(state.items.drill||0)*12;
+    state.click=1+pickaxeOre+gearOre+blastOre;
+    state.rate=robotOre+drillOre;
+    let coreMultiplier=1+(state.items.core||0)*.25;
+    state.click=Math.floor(state.click*coreMultiplier);
+    state.rate=Math.floor(state.rate*coreMultiplier);
+  }
   function save(){localStorage.setItem(saveKey,JSON.stringify(state))}
   function render(){recalc();$('#ores').textContent=fmt(state.ores);$('#rate').textContent=fmt(state.rate);const levels=['WOODEN','STONE','IRON','GOLD','DIAMOND','CRYSTAL','MYTHIC'];let level=Math.min(levels.length-1,1+state.items.pickaxe+Math.floor(state.items.gear/2));$('#toolName').textContent=levels[level];let evo=state.evolution<1&&state.total>=500?1:state.evolution<2&&state.total>=2500?2:state.evolution<3&&state.total>=10000?3:state.evolution; if(evo>state.evolution){state.evolution=evo;achievement(['Settler','Foreman','Master Miner'][evo-1])} const evoNames=['Woodland Miner','Deep Caves','Royal Excavator','Ancient Titan']; const evoPct=[500,2500,10000,50000]; let next=evoPct[state.evolution]||50000; let remaining=Math.max(0,next-state.total); $('#evolveName').innerHTML='<b>'+evoNames[state.evolution]+'</b><span>Next · '+fmt(remaining)+'</span>';defs.forEach(d=>{const b=$('#buy-'+d.id);if(b){const c=cost(d);b.disabled=state.ores<c;b.dataset.cost=c;b.querySelector('.cost').text=undefined;b.querySelector('.cost').textContent=fmt(c)}})}
   const list=$('#upgrades');defs.forEach(d=>{const el=document.createElement('button');el.className='upgrade';el.id='buy-'+d.id;el.innerHTML=`<div class="upgrade-icon ${d.icon}"></div><div class="upgrade-info"><b>${d.name}</b><small>${d.desc}</small></div><div class="upgrade-cost"><span>COST</span><b class="cost">0</b></div>`;el.onclick=()=>buy(d);list.appendChild(el)});
