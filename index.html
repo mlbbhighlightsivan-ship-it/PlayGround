@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080a0b" />
+  <title>THE HOLLOW — Night Shift</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="world" aria-label="The Hollow game world"></canvas>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <header class="hud-top">
+      <div class="brand"><span class="brand-mark">H</span><span>THE HOLLOW</span><i>/</i><small>NIGHT SHIFT</small></div>
+      <div class="objective"><span class="objective-dot"></span><span id="objective-text">RESTORE THE SIGNAL</span><b id="collect-count">0 <em>/ 3</em></b></div>
+      <div class="chapter">BLACKWOOD FOREST <span>·</span> 02:17 AM</div>
+    </header>
+    <div class="crosshair"><i></i><i></i></div>
+    <div class="signal"><span>REC</span><i></i><b id="signal-readout">NO SIGNAL</b></div>
+    <div class="bottom-hud">
+      <div class="status"><span class="status-icon">◈</span><div><small>HEART RATE</small><b id="heart-rate">72 <i>BPM</i></b></div><div class="pulse-line"><span></span></div></div>
+      <div class="controls-hint"><kbd>W A S D</kbd><span>MOVE</span><kbd>SHIFT</kbd><span>RUN</span><kbd>F</kbd><span>FLASHLIGHT</span></div>
+      <div class="battery"><span>▰</span><div><small>FLASHLIGHT</small><div class="battery-track"><i id="battery-fill"></i></div></div><b id="battery-level">86%</b></div>
+    </div>
+    <div class="threat-wash"></div>
+    <div id="toast" class="toast"></div>
+    <section id="intro" class="overlay intro">
+      <div class="intro-lines"></div>
+      <div class="intro-content">
+        <div class="eyebrow"><span></span> A BLACKWOOD INCIDENT <span></span></div>
+        <h1>THE<br><em>HOLLOW</em></h1>
+        <p class="subtitle">SOMETHING IN THE TREES KNOWS YOU'RE HERE.</p>
+        <div class="briefing"><span class="briefing-bar"></span><p>The relay stations went dark at 02:17. Find the three signal fuses and reach the ranger's gate. Stay quiet. Don't let it get close.</p></div>
+        <button id="start-button" class="primary-button"><span>ENTER THE FOREST</span><b>→</b></button>
+        <div class="intro-foot"><span>HEADPHONES RECOMMENDED</span><span>WASD TO MOVE <i>·</i> MOUSE TO LOOK</span></div>
+      </div>
+      <div class="intro-coordinate">45° 18' 02.6" N<br>122° 41' 17.1" W</div>
+      <div class="intro-version">FIELD TAPE 06 — RECOVERED</div>
+    </section>
+    <section id="caught" class="overlay ending hidden">
+      <div class="ending-content"><div class="ending-kicker">SIGNAL LOST</div><h2>IT FOUND<br><em>YOU.</em></h2><p id="ending-copy">The forest keeps what it takes.</p><button id="retry-button" class="primary-button"><span>TRY AGAIN</span><b>↻</b></button><div class="ending-note">BLACKWOOD RANGER SERVICE <span>·</span> INCIDENT 017</div></div>
+    </section>
+    <section id="won" class="overlay ending hidden">
+      <div class="ending-content"><div class="ending-kicker">TRANSMISSION RESTORED</div><h2>YOU MADE<br><em>IT OUT.</em></h2><p>Somewhere in the trees, a wire frame is still listening.</p><button id="win-retry-button" class="primary-button"><span>RETURN TO THE FOREST</span><b>↻</b></button><div class="ending-note">BLACKWOOD RANGER SERVICE <span>·</span> INCIDENT 017</div></div>
+    </section>
+    <div class="mobile-controls" aria-hidden="true"><div class="move-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><button id="mobile-run" class="mobile-action">RUN</button><button id="mobile-light" class="mobile-action light-action">LIGHT</button></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
