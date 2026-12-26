@@ -150,12 +150,18 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canva
 window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['w','a','s','d','shift','arrowup','arrowleft','arrowdown','arrowright',' '].includes(key))e.preventDefault();state.keys.add(key);if(key==='f'&&state.started&&!state.ended){state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?2.5:.18;beep(state.flashOn?620:240,.08,.035)}});
 window.addEventListener('keyup',e=>state.keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>state.keys.clear());
-const touchMove=new Set();document.querySelectorAll('[data-move]').forEach(btn=>{const name=btn.dataset.move;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchMove.add(name);btn.setPointerCapture(e.pointerId)});for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,()=>touchMove.delete(name))});
-const runBtn=document.querySelector('#mobile-run');runBtn.addEventListener('pointerdown',()=>runBtn.classList.add('active'));['pointerup','pointercancel','lostpointercapture'].forEach(t=>runBtn.addEventListener(t,()=>runBtn.classList.remove('active')));
-const lightBtn=document.querySelector('#mobile-light');lightBtn.addEventListener('click',()=>{state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?2.5:.18});
-let touchLook=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&state.started&&!state.ended){touchLook={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)}});
-canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touchLook){const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;state.yaw-=dx*.006;state.pitch=Math.max(-1.1,Math.min(1.1,state.pitch-dy*.005));touchLook={x:e.clientX,y:e.clientY}}});
-canvas.addEventListener('pointerup',()=>touchLook=null);
+const touchMove=new Set();document.querySelectorAll('[data-move]').forEach(btn=>{const name=btn.dataset.move;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchMove.add(name);try{btn.setPointerCapture(e.pointerId)}catch(_){}});for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,e=>{e?.preventDefault?.();touchMove.delete(name)})});
+const runBtn=document.querySelector('#mobile-run');let runPointer=null;
+function clearSprint(){runPointer=null;runBtn.classList.remove('active');runBtn.setAttribute('aria-pressed','false')}
+runBtn.addEventListener('pointerdown',e=>{e.preventDefault();runPointer=e.pointerId;runBtn.classList.add('active');runBtn.setAttribute('aria-pressed','true');try{runBtn.setPointerCapture(e.pointerId)}catch(_){}});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>runBtn.addEventListener(t,e=>{if(t==='pointerup'||e.pointerId===runPointer)clearSprint()}));
+const lightBtn=document.querySelector('#mobile-light');function toggleLight(){state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?2.5:.18;lightBtn.setAttribute('aria-pressed',String(state.flashOn))}
+lightBtn.addEventListener('click',toggleLight);
+let touchLook=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&state.started&&!state.ended){e.preventDefault();touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch(_){}}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touchLook&&touchLook.id===e.pointerId){e.preventDefault();const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;state.yaw-=dx*.006;state.pitch=Math.max(-1.1,Math.min(1.1,state.pitch-dy*.005));touchLook.x=e.clientX;touchLook.y=e.clientY}});
+function clearTouchLook(e){if(!touchLook||!e||e.pointerId===touchLook.id)touchLook=null}
+canvas.addEventListener('pointerup',clearTouchLook);canvas.addEventListener('pointercancel',clearTouchLook);canvas.addEventListener('lostpointercapture',clearTouchLook);
+window.addEventListener('blur',()=>{touchMove.clear();touchLook=null;clearSprint()});
 
 // Fine rain/dust catches the flashlight beam and provides depth in the empty stretches.
 const dustCount=230,dustPos=new Float32Array(dustCount*3),dustGeo=new THREE.BufferGeometry();
