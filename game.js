@@ -1,230 +1,124 @@
 import * as THREE from 'three';
 
-const canvas = document.querySelector('#world');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x090d0e);
-scene.fog = new THREE.FogExp2(0x090d0e, 0.0115);
-const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 260);
-camera.position.set(0, 1.7, 5);
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+const canvas=document.querySelector('#world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a09);scene.fog=new THREE.FogExp2(0x080a09,.028);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,180);camera.position.set(-8,1.65,8);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.72;
+scene.add(camera);const ambient=new THREE.HemisphereLight(0x8c9b89,0x171711,.16);scene.add(ambient);
+const flashlight=new THREE.SpotLight(0xe6efcf,260,18,Math.PI/7,.48,1.1);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight,flashlight.target);flashlight.castShadow=true;flashlight.shadow.mapSize.set(1024,1024);const headGlow=new THREE.PointLight(0xd9e9c7,.5,6);camera.add(headGlow);
+const mat=(c,r=.9,e=null)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05,...(e?{emissive:e.color,emissiveIntensity:e.i}:{})});
+const wallMat=mat(0x4b4b42),floorMat=mat(0x252821),trimMat=mat(0x24251f),darkMat=mat(0x11130f),woodMat=mat(0x33291f),clothMat=mat(0x3b4136);
+const colliders=[];
+function box(x,y,z,sx,sy,sz,m=floorMat,solid=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=true;scene.add(o);if(solid)colliders.push({x,z,sx,sz});return o}
+function wall(x,z,sx,sz){return box(x,1.55,z,sx,3.1,sz,wallMat)}
+function floor(x,z,sx,sz){return box(x,-.03,z,sx,.06,sz,floorMat,false)}
+// First floor: front hall, kitchen, study and living room.
+floor(-5,-6,18,.12);floor(-5,-16,18,.12);floor(-14,-11,.12,10);floor(4,-11,.12,10);
+wall(-5,-6,18,.15);wall(-5,-16,18,.15);wall(-14,-11,.15,10);wall(4,-11,.15,10);
+wall(-10,-10,.15,5);wall(-1,-10,.15,5);wall(-5,-11,.15,5).rotation.y=Math.PI/2;
+// central doorway gaps are created as short wall sections.
+wall(-10,-8,3.2,.15);wall(-10,-14,3.2,.15);wall(-1,-8,3.2,.15);wall(-1,-14,3.2,.15);
+// Second-floor volume, reached only by a stair opening and vent route.
+floor(-5,8,18,.12);floor(-5,-2,18,.12);floor(-14,3,.12,10);wall(-5,8,18,.15);wall(-5,-2,18,.15);wall(-14,3,.15,10);
+wall(-5,3,.15,10);wall(-10,3,7,.15);wall(0,3,7,.15);
 
-scene.add(new THREE.HemisphereLight(0x68766c, 0x171a17, 0.38));
-const moon = new THREE.DirectionalLight(0xa8b6b0, 0.42);
-moon.position.set(-35, 55, -48);
-moon.castShadow = true;
-moon.shadow.mapSize.set(1024, 1024);
-moon.shadow.camera.left = -48; moon.shadow.camera.right = 48; moon.shadow.camera.top = 48; moon.shadow.camera.bottom = -48;
-scene.add(moon);
-const headGlow = new THREE.PointLight(0xc3d8c3, 2.5, 17, 2);
-camera.add(headGlow);
-scene.add(camera);
-const flashlight = new THREE.SpotLight(0xdde5cd, 185, 68, Math.PI / 6.8, 0.42, 1.25);
-flashlight.position.set(0, 0, 0);
-flashlight.target.position.set(0, 0, -1);
-camera.add(flashlight, flashlight.target);
-flashlight.castShadow = true;
-flashlight.shadow.mapSize.set(1024, 1024);
+// Building details.
+for(const x of [-12,-8,-3,2]){for(const z of [-14,-8,0,6]){const carpet=box(x,.02,z,2.4,.025,3.2,mat(0x24291f));}}
+// Doors, locks and exit.
+const exit=new THREE.Group();exit.position.set(-5,0,-15.92);scene.add(exit);
+for(const x of [-1.15,1.15]){const p=box(exit.position.x+x,1.5,-15.91,.18,3,.18,trimMat);}
+const exitDoor=box(-5,1.45,-15.72,2.2,2.9,.16,woodMat);const lockNodes=[];
+for(let i=0;i<5;i++){const lock=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.08),mat(0x9b9b72,.35));lock.position.set(-5,2.72-i*.48,-15.58);lockNodes.push(lock);scene.add(lock)}
 
-const mat = (color, roughness=1, extra={}) => new THREE.MeshStandardMaterial({color, roughness, ...extra});
-const groundMat = mat(0x171b17, 1);
-const soilMat = mat(0x22231d, 1);
-const barkMat = mat(0x201f1b, 1);
-const stoneMat = mat(0x2b302a, 1);
-const metalMat = mat(0x343a34, .78, {metalness:.3});
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(360,360), groundMat);
-ground.rotation.x=-Math.PI/2; ground.position.set(0,-.08,-80); ground.receiveShadow=true; scene.add(ground);
-// Broken track, damp earth and scattered dead leaves create a readable route through the darkness.
-const path = new THREE.Mesh(new THREE.PlaneGeometry(8,190), soilMat);
-path.rotation.x=-Math.PI/2; path.position.set(0,-.055,-77); path.receiveShadow=true; scene.add(path);
-const leafMats=[mat(0x292a20),mat(0x373228),mat(0x1d2821),mat(0x42372a)];
-const leafGeo=new THREE.CircleGeometry(.12,5);
-for(let i=0;i<650;i++){
- const x=(Math.random()-.5)*110,z=-Math.random()*190;
- const leaf=new THREE.Mesh(leafGeo,leafMats[i%leafMats.length]); leaf.rotation.x=-Math.PI/2; leaf.rotation.z=Math.random()*6.28; leaf.position.set(x,.005+Math.random()*.007,z); leaf.scale.set(.45+Math.random()*1.7,.45+Math.random()*1.7,1); scene.add(leaf);
-}
-// Individual trunks and branching silhouettes; the lane stays open enough to navigate by flashlight.
-const trunkGeo=new THREE.CylinderGeometry(.12,.43,1,7);
-const branchGeo=new THREE.CylinderGeometry(.025,.12,1,5);
-const treeGroup=new THREE.Group(); scene.add(treeGroup);
-const treeColliders=[];
-function tree(x,z,height,lean=0){
- treeColliders.push({x,z,r:.48});
- const trunk=new THREE.Mesh(trunkGeo,barkMat); trunk.scale.set(1,height,1); trunk.position.set(x,height/2-.02,z); trunk.rotation.z=lean; trunk.castShadow=true; trunk.receiveShadow=true; treeGroup.add(trunk);
- for(let b=0;b<4;b++){
-  const y=height*(.42+b*.105), side=(b%2?1:-1), len=1.8+Math.random()*2.8;
-  const branch=new THREE.Mesh(branchGeo,barkMat); branch.scale.set(1,len,1); branch.position.set(x+side*len*.32,y,z); branch.rotation.z=-side*(.55+Math.random()*.28); branch.rotation.x=(Math.random()-.5)*.2; branch.castShadow=true; treeGroup.add(branch);
- }
- // Sparse, nearly black canopy makes the upper edge feel enclosed without obscuring the beam.
- if(Math.random()>.35){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.5+Math.random()*2,0),mat(0x111713));crown.scale.set(1,.55,.8);crown.position.set(x+lean*height,height*.84,z);treeGroup.add(crown)}
-}
-for(let z=8;z>-196;z-=6.8){
- for(const side of [-1,1]){const offset=13+Math.random()*25;if(Math.random()>.08)tree(side*offset,z+(Math.random()-.5)*6,11+Math.random()*11,(Math.random()-.5)*.12)}
- if(Math.random()>.58){const x=(Math.random()-.5)*19;if(Math.abs(x)>5)tree(x,z+(Math.random()-.5)*3,9+Math.random()*10,(Math.random()-.5)*.1)}
-}
-// Broken power poles, sagging cables and relay station silhouettes.
-function beam(a,b,r,material,parent=scene){const d=new THREE.Vector3().subVectors(b,a);const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;parent.add(mesh);return mesh}
-for(let z=-8;z>-165;z-=27){
- const x=(Math.floor(Math.abs(z)/27)%2?8:-8),base=new THREE.Vector3(x,0,z);
- beam(base.clone().add(new THREE.Vector3(0,0,0)),base.clone().add(new THREE.Vector3(0,7.8,0)),.12,metalMat);
- beam(base.clone().add(new THREE.Vector3(-1.2,7.3,0)),base.clone().add(new THREE.Vector3(1.2,7.3,0)),.075,metalMat);
-}
-function relay(x,z){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const pedestal=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.05,.8),metalMat);pedestal.position.y=.65;pedestal.castShadow=true;g.add(pedestal);
- const top=new THREE.Mesh(new THREE.BoxGeometry(1.15,.18,.7),stoneMat);top.position.y=1.25;g.add(top);
- for(let i=0;i<3;i++){const slit=new THREE.Mesh(new THREE.BoxGeometry(.035,.48,.025),mat(0x849178,.4,{emissive:0x28351f,emissiveIntensity:.8}));slit.position.set(-.37+i*.37,.68,.412);g.add(slit)}
- return g;
-}
-const relayProps=[relay(-15,-37),relay(17,-73),relay(-8,-111)];
-const fuseMat=new THREE.MeshStandardMaterial({color:0xb6c59a,emissive:0x75895a,emissiveIntensity:2.2,roughness:.25,metalness:.2});
-const fuses=[];
-relayProps.forEach((g,i)=>{
- const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.21,0),fuseMat);orb.position.set(g.position.x,1.8,g.position.z);orb.userData={index:i};scene.add(orb);fuses.push(orb);
- const glow=new THREE.PointLight(0x9ab777,1.35,6);glow.position.copy(orb.position);scene.add(glow);orb.userData.glow=glow;
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.45,.012,4,28),new THREE.MeshBasicMaterial({color:0x9caa83,transparent:true,opacity:.52}));ring.rotation.x=Math.PI/2;ring.position.set(g.position.x,.06,g.position.z);scene.add(ring);
-});
-// The ranger's gate is a final landmark at the end of the track.
-const gate=new THREE.Group();gate.position.set(0,0,-151);scene.add(gate);
-for(const x of [-4.7,4.7]){const p=new THREE.Mesh(new THREE.BoxGeometry(.48,6.4,.5),metalMat);p.position.set(x,3.2,0);p.castShadow=true;gate.add(p)}
-const lintel=new THREE.Mesh(new THREE.BoxGeometry(10,.5,.6),metalMat);lintel.position.y=6.1;gate.add(lintel);
-for(let i=-4;i<=4;i++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.11,5.8,.12),metalMat);bar.position.set(i*1.02,2.9,0);gate.add(bar)}
-const gateLamp=new THREE.PointLight(0xd0a26d,2.1,14);gateLamp.position.set(0,5.6,0);gate.add(gateLamp);
-const gateSign=new THREE.Mesh(new THREE.BoxGeometry(3.7,.75,.18),mat(0x292b24));gateSign.position.set(0,6.2,.36);gate.add(gateSign);
-const gateFrame=new THREE.Group();gate.add(gateFrame);
+// Props: desks, beds, closets, vents, switches, tasks.
+function propTable(x,z){box(x,.75,z,2.4,.12,1.1,woodMat);for(const dx of [-1,1])for(const dz of [-.45,.45])box(x+dx*.95,.37,z+dz*.48,.09,.75,.09,trimMat)}
+propTable(-11,-12);propTable(-7,5);propTable(-1,-12);
+function bed(x,z,side=0){box(x,.55,z,3.2,.35,5.2,woodMat);const mattress=box(x,.78,z,2.9,.28,4.8,clothMat);mattress.userData.hide=true;mattress.userData.label='HIDE IN BED'}
+bed(-12,-7);bed(1,6);
+function closet(x,z){const c=box(x,1.25,z,2,.2,2.6,woodMat);c.userData.hide=true;c.userData.label='HIDE IN CLOSET';box(x,1.25,z+.08,1.7,2.4,.08,darkMat);}
+closet(-12,0);closet(1,-7);
 
-// Tall, hollow wire-limbed pursuer. It is all lines: no flesh, clothing, or solid body.
-const entity=new THREE.Group();scene.add(entity);
-const wireMat=new THREE.LineBasicMaterial({color:0xc5d0b8,transparent:true,opacity:.92});
-const hotWireMat=new THREE.LineBasicMaterial({color:0x936f69,transparent:true,opacity:.7});
-const jointMat=new THREE.MeshBasicMaterial({color:0xadb9a8});
-const jointGeo=new THREE.SphereGeometry(.055,5,4);
-const wireParts=[];
-function addWire(a,b,r=.04,material=wireMat){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,5),material);entity.add(m);wireParts.push(m);setSegment(m,a,b);return m}
-function setSegment(mesh,a,b){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),d=bv.clone().sub(av);mesh.position.copy(av).add(bv).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());mesh.scale.y=d.length()}
-const H=4.15;
-const points={head:[0,H,0],neck:[0,H-.37,0],chest:[0,H-.93,0],waist:[0,H-1.85,0],pelvis:[0,H-2.05,0],lShoulder:[-.46,H-.65,0],rShoulder:[.46,H-.65,0],lElbow:[-.69,H-1.43,.04],rElbow:[.69,H-1.43,.04],lHand:[-.62,H-2.15,.12],rHand:[.62,H-2.15,.12],lHip:[-.22,H-2.04,0],rHip:[.22,H-2.04,0],lKnee:[-.33,H-2.97,.02],rKnee:[.33,H-2.97,.02],lFoot:[-.38,H-3.99,-.13],rFoot:[.38,H-3.99,-.13]};
-const bones=[['head','neck'],['neck','chest'],['chest','waist'],['waist','pelvis'],['chest','lShoulder'],['lShoulder','lElbow'],['lElbow','lHand'],['chest','rShoulder'],['rShoulder','rElbow'],['rElbow','rHand'],['pelvis','lHip'],['lHip','lKnee'],['lKnee','lFoot'],['pelvis','rHip'],['rHip','rKnee'],['rKnee','rFoot']];
-for(const [a,b] of bones)addWire(points[a],points[b],.018);
-// Rib-cage, shoulder span and a wire halo crown, all deliberately skeletal.
-for(let y=0;y<3;y++){const yy=H-1.0-y*.27;addWire([-.28,yy,0],[0,yy+.025,.035],.011,hotWireMat);addWire([0,yy+.025,.035],[.28,yy,0],.011,hotWireMat)}
-addWire([-.5,H-.68,0],[.5,H-.68,0],.025);
-const headLoop=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI*2;headLoop.push([Math.cos(a)*.17,H+.04+Math.sin(a)*.22,Math.sin(a)*.12])}for(let i=0;i<12;i++)addWire(headLoop[i],headLoop[i+1],.012,hotWireMat);
-const eyeMat=new THREE.MeshBasicMaterial({color:0xff3e34});
-for(const x of [-.07,.07]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.024,5,5),eyeMat);eye.position.set(x,H+.02,.105);entity.add(eye)}
-const joints=['head','chest','waist','pelvis','lElbow','rElbow','lKnee','rKnee'].map(name=>{const j=new THREE.Mesh(jointGeo,jointMat);j.position.set(...points[name]);entity.add(j);return j});
-const entityLight=new THREE.PointLight(0xb66a62,.5,5);entity.add(entityLight);
-entity.position.set(11,0,-39);entity.visible=false;
+// Vents represented as grates which teleport between rooms.
+const vents=[];
+function vent(x,z,name){const g=new THREE.Mesh(new THREE.BoxGeometry(1.6,.06,.06),mat(0x73796d,.5));g.position.set(x,.75,z);g.userData={vent:true,name};scene.add(g);vents.push(g)}
+vent(-13.8,-11,'STUDY VENT');vent(3.8,-11,'UPSTAIRS VENT');vent(-13.8,5,'CELLAR VENT');
 
-const state={started:false,ended:false,won:false,keys:new Set(),collected:0,flashOn:true,battery:86,heart:72,yaw:0,pitch:0,walkTime:0,threat:0,lastToast:0};
-const player=new THREE.Vector3(0,0,5);
-let last=performance.now(), toastTimer=0, audioCtx=null, masterGain=null, heartbeatTimer=0;
-const ui={intro:document.querySelector('#intro'),caught:document.querySelector('#caught'),won:document.querySelector('#won'),toast:document.querySelector('#toast'),count:document.querySelector('#collect-count'),objective:document.querySelector('#objective-text'),signal:document.querySelector('#signal-readout'),heart:document.querySelector('#heart-rate'),battery:document.querySelector('#battery-level'),batteryFill:document.querySelector('#battery-fill'),wash:document.querySelector('.threat-wash')};
-const tempV=new THREE.Vector3();
-function showToast(text){ui.toast.textContent=text;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),2100)}
-function setPointer(){if(!('ontouchstart'in window)&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.()}
-function setupAudio(){
- if(audioCtx)return;try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=.27;masterGain.connect(audioCtx.destination);
-  const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.16;
-  const noise=audioCtx.createBufferSource();noise.buffer=buffer;noise.loop=true;const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;const gain=audioCtx.createGain();gain.gain.value=.19;noise.connect(filter).connect(gain).connect(masterGain);noise.start();
-  const hum=audioCtx.createOscillator(),hg=audioCtx.createGain();hum.type='sine';hum.frequency.value=43;hg.gain.value=.035;hum.connect(hg).connect(masterGain);hum.start();
- }catch(e){/* Audio is atmospheric only; gameplay remains fully playable without it. */}
-}
-function beep(freq=520,duration=.12,volume=.07,type='sine'){
- if(!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);gain.gain.setValueAtTime(volume,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);osc.connect(gain).connect(masterGain);osc.start();osc.stop(audioCtx.currentTime+duration);
-}
-function startGame(){if(state.started&&!state.ended)return;state.started=true;state.ended=false;state.won=false;state.collected=0;state.battery=86;state.flashOn=true;state.heart=72;player.set(0,0,5);state.yaw=0;state.pitch=0;state.threat=0;state.keys.clear();fuses.forEach(f=>f.visible=true);entity.position.set(12,0,-37);entity.visible=true;entity.rotation.set(0,0,0);gateLamp.intensity=1.8;ui.caught.classList.add('hidden');ui.won.classList.add('hidden');ui.intro.classList.add('hidden');ui.count.innerHTML='0 <em>/ 3</em>';ui.objective.textContent='RESTORE THE SIGNAL';ui.signal.textContent='NO SIGNAL';setupAudio();audioCtx?.resume();setPointer();showToast('THREE RELAY FUSES. FIND THE RANGER GATE.');last=performance.now()}
-function finishGame(win){state.ended=true;state.won=win;document.exitPointerLock?.();if(win){ui.won.classList.remove('hidden');beep(660,.5,.12)}else{ui.caught.classList.remove('hidden');beep(80,.8,.2,'sawtooth')}}
-document.querySelector('#start-button').addEventListener('click',startGame);
-document.querySelector('#retry-button').addEventListener('click',startGame);
-document.querySelector('#win-retry-button').addEventListener('click',startGame);
-canvas.addEventListener('click',()=>{if(state.started&&!state.ended)setPointer()});
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state.started&&!state.ended&&!('ontouchstart'in window))showToast('CLICK TO LOOK AROUND')});
+const ceilingLights=[];
+function ceilingLight(x,y,z){const fixture=new THREE.PointLight(0xdce5bd,2.2,9,1.7);fixture.position.set(x,y,z);fixture.castShadow=true;scene.add(fixture);ceilingLights.push(fixture);const shade=box(x,y-.05,z,.85,.08,.85,mat(0x929985,.4),false)}
+for(const p of [[-10,-11],[-5,-11],[0,-11],[-10,4],[0,4]])ceilingLight(p[0],2.75,p[1]);
+
+// Tasks generate seven-second hold interactions and award keys.
+const tasks=[];
+function task(name,x,z,kind){const base=box(x,.45,z,.55,.9,.55,mat(0x66705f,.6));base.userData={task:true,name,kind};tasks.push(base);const lamp=new THREE.PointLight(kind==='RED'?0xe55a55:0x93a783,1.1,3);lamp.position.set(x,1,z);scene.add(lamp);base.userData.lamp=lamp;return base}
+task('FUSE PANEL',-12,-13,'PANEL');task('CLOCK WINDER',-8,6,'CLOCK');task('WATER VALVE',2,-13,'VALVE');task('TAPE DECRYPTION',-12,6,'TAPE');task('BREAKER RESET',2,6,'BREAKER');
+
+const keyMat=mat(0xc6b867,.3,{color:0x5e5221,i:.35});
+
+// Detailed tall Entity 42: segmented limbs, exposed ribs, multiple joints and a wrong-way head.
+const entity=new THREE.Group();scene.add(entity);const wireMat=new THREE.MeshBasicMaterial({color:0x9ba38e});const redMat=new THREE.MeshBasicMaterial({color:0xa9ffb5});
+function limb(a,b,r=.025){const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),wireMat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());entity.add(m);return m}
+const body=[];
+for(let i=0;i<8;i++)body.push(limb(new THREE.Vector3(-.55+i*.14,3.25-i*.04,0),new THREE.Vector3(.55-i*.14,3.15-i*.04,0),.018));
+limb(new THREE.Vector3(0,3.7,0),new THREE.Vector3(0,.1,0),.055);
+for(const s of [-1,1]){limb(new THREE.Vector3(s*.38,2.9,0),new THREE.Vector3(s*.85,1.55,.15),.06);limb(new THREE.Vector3(s*.85,1.55,.15),new THREE.Vector3(s*.72,.55,-.1),.045);limb(new THREE.Vector3(s*.22,2.1,0),new THREE.Vector3(s*.58,.1,.25),.07);limb(new THREE.Vector3(s*.58,.1,.25),new THREE.Vector3(s*.72,-.05,.8),.05)}
+const skull=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,1),mat(0x7e8678,.7));skull.scale.set(.7,1.15,.55);skull.position.set(0,4.05,.02);entity.add(skull);
+for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),redMat);eye.position.set(x,4.08,.23);entity.add(eye)}
+for(let i=0;i<5;i++){const rib=new THREE.Mesh(new THREE.TorusGeometry(.5-i*.05,.018,5,18),wireMat);rib.scale.y=1.5-i*.12;rib.position.y=2.55-i*.34;entity.add(rib)}
+entity.position.set(-8,0,-14);entity.visible=false;
+
+const state={started:false,ended:false,won:false,keys:new Set(),collected:0,flashOn:true,houseLights:true,crouched:false,hiding:false,noise:0,yaw:0,pitch:0,walkTime:0,holding:null,holdTime:0,spawnTimer:0,searchTimer:0,keysObtained:0};
+const player=new THREE.Vector3(-8,1.65,-13);let last=performance.now(),toastTimer=0,audioCtx=null,masterGain=null,footstepTimer=0;
+const ui={intro:document.querySelector('#intro'),caught:document.querySelector('#caught'),won:document.querySelector('#won'),toast:document.querySelector('#toast'),objective:document.querySelector('#objective-text'),keyCount:document.querySelector('#collect-count'),lockCount:document.querySelector('#lock-count'),noise:document.querySelector('#noise-bars'),hold:document.querySelector('#hold-progress'),holdText:document.querySelector('#hold-text')};
+function showToast(s){ui.toast.textContent=s;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),1800)}
+function setupAudio(){if(audioCtx)return;try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=.22;masterGain.connect(audioCtx.destination)}catch(_){}}
+function sound(freq=.07,d=.07,type='sine',vol=.04){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g).connect(masterGain);o.start();o.stop(audioCtx.currentTime+d)}
+function startGame(){if(state.started&&!state.ended)return;state.started=true;state.ended=false;state.won=false;state.collected=0;state.keys.clear();state.keysObtained=0;state.noise=0;state.hiding=false;state.crouched=false;player.set(-8,1.65,-13);state.yaw=Math.PI;state.pitch=0;entity.position.set(-8,0,-14);entity.visible=false;tasks.forEach(t=>t.userData.done=false);lockNodes.forEach(l=>l.visible=true);ui.caught.classList.add('hidden');ui.won.classList.add('hidden');ui.intro.classList.add('hidden');ui.objective.textContent='UNLOCK THE FIVE-LATCH DOOR';ui.keyCount.innerHTML=`0 <em>/ 5 KEYS</em>`;ui.lockCount.textContent='5 LOCKS';setupAudio();audioCtx?.resume();showToast('NO SOUNDS. HOLD TASKS FOR 7 SECONDS.');last=performance.now()}
+function finishGame(win){state.ended=true;state.won=win;document.exitPointerLock?.();if(win){ui.won.classList.remove('hidden');sound(330,.5,'triangle',.08)}else{ui.caught.classList.remove('hidden');sound(55,.8,'sawtooth',.16)}}
+document.querySelector('#start-button').addEventListener('click',startGame);document.querySelector('#retry-button').addEventListener('click',startGame);document.querySelector('#win-retry-button').addEventListener('click',startGame);
+
+const isTouch=matchMedia('(pointer:coarse), (hover: none)').matches;
+canvas.addEventListener('click',()=>{if(!isTouch&&state.started&&!state.ended&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&state.started&&!state.ended){state.yaw-=e.movementX*.0021;state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch-e.movementY*.0018))}});
-window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['w','a','s','d','shift','arrowup','arrowleft','arrowdown','arrowright',' '].includes(key))e.preventDefault();state.keys.add(key);if(key==='f'&&state.started&&!state.ended){state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?2.5:.18;beep(state.flashOn?620:240,.08,.035)}});
-window.addEventListener('keyup',e=>state.keys.delete(e.key.toLowerCase()));
-window.addEventListener('blur',()=>state.keys.clear());
-const touchMove=new Set();document.querySelectorAll('[data-move]').forEach(btn=>{const name=btn.dataset.move;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchMove.add(name);try{btn.setPointerCapture(e.pointerId)}catch(_){}});for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,e=>{e?.preventDefault?.();touchMove.delete(name)})});
-const runBtn=document.querySelector('#mobile-run');let runPointer=null;
-function clearSprint(){runPointer=null;runBtn.classList.remove('active');runBtn.setAttribute('aria-pressed','false')}
-runBtn.addEventListener('pointerdown',e=>{e.preventDefault();runPointer=e.pointerId;runBtn.classList.add('active');runBtn.setAttribute('aria-pressed','true');try{runBtn.setPointerCapture(e.pointerId)}catch(_){}});
-['pointerup','pointercancel','lostpointercapture'].forEach(t=>runBtn.addEventListener(t,e=>{if(t==='pointerup'||e.pointerId===runPointer)clearSprint()}));
-const lightBtn=document.querySelector('#mobile-light');function toggleLight(){state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?2.5:.18;lightBtn.setAttribute('aria-pressed',String(state.flashOn))}
-lightBtn.addEventListener('click',toggleLight);
-let touchLook=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&state.started&&!state.ended){e.preventDefault();touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch(_){}}});
-canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touchLook&&touchLook.id===e.pointerId){e.preventDefault();const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;state.yaw-=dx*.006;state.pitch=Math.max(-1.1,Math.min(1.1,state.pitch-dy*.005));touchLook.x=e.clientX;touchLook.y=e.clientY}});
-function clearTouchLook(e){if(!touchLook||!e||e.pointerId===touchLook.id)touchLook=null}
-canvas.addEventListener('pointerup',clearTouchLook);canvas.addEventListener('pointercancel',clearTouchLook);canvas.addEventListener('lostpointercapture',clearTouchLook);
-window.addEventListener('blur',()=>{touchMove.clear();touchLook=null;clearSprint()});
+const keys=new Set();window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','shift','c','f','e',' '].includes(k))e.preventDefault();keys.add(k);if(k==='c')state.crouched=!state.crouched;if(k==='f'&&state.started&&!state.ended){state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?.5:.12;if(document.querySelector('#mobile-light'))document.querySelector('#mobile-light').setAttribute('aria-pressed',String(state.flashOn))}if(k==='e')interact()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
 
-// Fine rain/dust catches the flashlight beam and provides depth in the empty stretches.
-const dustCount=230,dustPos=new Float32Array(dustCount*3),dustGeo=new THREE.BufferGeometry();
-for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*42;dustPos[i*3+1]=Math.random()*8;dustPos[i*3+2]=-Math.random()*175}
-dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
-const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xb9c2ae,size:.035,transparent:true,opacity:.28,depthWrite:false}));scene.add(dust);
-const impactBits=[];
-function impactBurst(){
- const origin=player.clone();origin.y=1.1;const bloodMat=new THREE.MeshBasicMaterial({color:0x812d31,transparent:true,opacity:.76});
- for(let i=0;i<22;i++){const bit=new THREE.Mesh(new THREE.TetrahedronGeometry(.045+Math.random()*.075),bloodMat);bit.position.copy(origin);scene.add(bit);impactBits.push({mesh:bit,v:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5),life:1.6})}
- const boneMat=new THREE.MeshStandardMaterial({color:0xd1c8ae,roughness:.9});
- for(let i=0;i<5;i++){const shard=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.38+Math.random()*.25,5),boneMat);shard.add(shaft);for(const s of [-1,1]){const end=new THREE.Mesh(new THREE.SphereGeometry(.065,5,4),boneMat);end.position.y=s*.2;shard.add(end)}shard.position.copy(origin);shard.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(shard);impactBits.push({mesh:shard,v:new THREE.Vector3((Math.random()-.5)*4,1+Math.random()*3,(Math.random()-.5)*4),life:1.8})}
-}
-function updateSkeleton(t,moving){
- const swing=moving?Math.sin(t*8)*.34:Math.sin(t*1.3)*.045;
- const p={};for(const k in points)p[k]=points[k].slice();
- p.lKnee[2]=Math.sin(t*8)*.16;p.rKnee[2]=-Math.sin(t*8)*.16;
- p.lKnee[1]+=Math.max(0,swing)*.34;p.rKnee[1]+=Math.max(0,-swing)*.34;
- p.lFoot[1]+=Math.max(0,swing)*.25;p.rFoot[1]+=Math.max(0,-swing)*.25;
- p.lElbow[2]=swing*.2;p.rElbow[2]=-swing*.2;p.lHand[2]=swing*.25;p.rHand[2]=-swing*.25;
- for(let i=0;i<bones.length;i++)setSegment(wireParts[i],p[bones[i][0]],p[bones[i][1]]);
- for(let i=0;i<joints.length;i++)joints[i].position.set(...p[['head','chest','waist','pelvis','lElbow','rElbow','lKnee','rKnee'][i]]);
- entity.position.y=moving?Math.abs(Math.sin(t*8))*.09:Math.sin(t*1.5)*.035;
-}
-function tick(now){
- requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;const time=now/1000;
- const key=state.keys, move={x:0,z:0};
- if(state.started&&!state.ended){
-  const forward=key.has('w')||key.has('arrowup')||touchMove.has('forward'),back=key.has('s')||key.has('arrowdown')||touchMove.has('back'),left=key.has('a')||key.has('arrowleft')||touchMove.has('left'),right=key.has('d')||key.has('arrowright')||touchMove.has('right');
-  move.z=(forward?1:0)-(back?1:0);move.x=(right?1:0)-(left?1:0);
-  const running=key.has('shift')||runBtn.classList.contains('active');const speed=running?6.15:4.05;
-  const len=Math.hypot(move.x,move.z)||1;move.x/=len;move.z/=len;
-  const dx=(move.x*Math.cos(state.yaw)-move.z*Math.sin(state.yaw))*speed*dt;
-  const dz=(-move.x*Math.sin(state.yaw)-move.z*Math.cos(state.yaw))*speed*dt;
-  let nx=player.x+dx,nz=player.z+dz;
-  if(Math.abs(nx)<72&&Math.abs(nz)<176){let blocked=false;for(const o of treeColliders){if((nx-o.x)**2+(nz-o.z)**2<o.r*o.r){blocked=true;break}}if(!blocked){player.x=nx;player.z=nz}}
-  const moving=Math.abs(move.x)+Math.abs(move.z)>.1;state.walkTime+=dt*(running?1.32:1);
-  const targetX=player.x, targetZ=player.z;const ex=targetX-entity.position.x,ez=targetZ-entity.position.z,dist=Math.hypot(ex,ez);
-  if(dist<75&&dist>1.28){const pace=4.05*dt;entity.position.x+=ex/dist*pace;entity.position.z+=ez/dist*pace}
-  entity.rotation.y=Math.atan2(player.x-entity.position.x,player.z-entity.position.z);
-  updateSkeleton(time,dist<75&&dist>1.3);
-  state.threat=THREE.MathUtils.clamp((26-dist)/23,0,1);
-  if(dist<1.55){state.ended=true;impactBurst();ui.wash.style.opacity='.92';setTimeout(()=>finishGame(false),900)}
-  // Camera sway is restrained until the wire figure is close; the red pulse and hand-held shake intensify together.
-  const pressure=state.threat;const shake=(.004+pressure*.045)*(moving?1:.6);
-  camera.position.set(player.x+Math.sin(time*12)*shake,1.67+Math.sin(state.walkTime*8)*(.012+pressure*.02)+Math.sin(time*31)*pressure*.012,player.z+Math.cos(time*9)*shake);
-  camera.rotation.order='YXZ';camera.rotation.set(state.pitch+Math.sin(time*19)*pressure*.004,state.yaw+Math.sin(time*23)*pressure*.006,Math.sin(time*27)*pressure*.008);
-  ui.wash.style.opacity=String(pressure*(.2+.12*Math.sin(time*9)));
-  state.heart=Math.round(72+pressure*82+(running&&moving?8:0));ui.heart.innerHTML=`${state.heart} <i>BPM</i>`;
-  if(state.heart>110&&audioCtx&&time-heartbeatTimer>60/state.heart){heartbeatTimer=time;beep(48,.08,.09,'sine');setTimeout(()=>beep(40,.1,.055,'sine'),100)}
-  if(state.flashOn){state.battery=Math.max(0,state.battery-dt*.085);if(state.battery===0){state.flashOn=false;flashlight.visible=false;headGlow.intensity=.18;showToast('FLASHLIGHT BATTERY DEPLETED')}}
-  ui.battery.textContent=`${Math.ceil(state.battery)}%`;ui.batteryFill.style.width=`${state.battery}%`;
-  for(const f of fuses){if(!f.visible)continue;f.rotation.y+=dt*.8;f.position.y=1.8+Math.sin(time*1.5+f.userData.index)*.12;const d=Math.hypot(player.x-f.position.x,player.z-f.position.z);if(d<2.5){f.visible=false;f.userData.glow.visible=false;state.collected++;ui.count.innerHTML=`${state.collected} <em>/ 3</em>`;beep(760,.2,.1,'triangle');showToast(['RELAY FUSE RECOVERED','SIGNAL PATH RESTORED','ONE STEP CLOSER TO THE GATE'][state.collected-1]);if(state.collected===3){ui.objective.textContent='REACH THE RANGER GATE';ui.signal.textContent='SIGNAL RESTORED';showToast('GATE POWERED. KEEP MOVING.')}}}
-  const gateDistance=Math.hypot(player.x,player.z+151);if(state.collected===3&&gateDistance<5.2){finishGame(true)}
-  const nearFuse=Math.min(...fuses.filter(f=>f.visible).map(f=>Math.hypot(player.x-f.position.x,player.z-f.position.z)));
-  const target=state.collected===3?gate.position:fuses.filter(f=>f.visible).sort((a,b)=>Math.hypot(player.x-a.position.x,player.z-a.position.z)-Math.hypot(player.x-b.position.x,player.z-b.position.z))[0]?.position;
-  if(target){const bearing=Math.atan2(-(target.x-player.x),-(target.z-player.z))-state.yaw;const arrow=Math.abs(bearing)<.48?'↑':Math.abs(bearing)>2.66?'↓':bearing>0?'←':'→';const range=Math.round(Math.hypot(player.x-target.x,player.z-target.z));ui.signal.textContent=state.collected===3?`GATE ${arrow} · ${range}M`:nearFuse<10?`FUSE NEAR ${arrow} · ${range}M`:`SIGNAL ${arrow} · ${range}M`}
-  else ui.signal.textContent=state.threat>.55?'SIGNAL DISTORTED':'NO SIGNAL';
-  if(state.threat>.72&&Math.random()<dt*.13)beep(120+Math.random()*35,.18,.035,'sawtooth');
+const touchMove=new Set();document.querySelectorAll('[data-move]').forEach(btn=>{const n=btn.dataset.move;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchMove.add(n);try{btn.setPointerCapture(e.pointerId)}catch(_){}});for(const t of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(t,()=>touchMove.delete(n))});
+const runBtn=document.querySelector('#mobile-run');let running=false;runBtn.addEventListener('pointerdown',e=>{e.preventDefault();running=true;runBtn.classList.add('active');try{runBtn.setPointerCapture(e.pointerId)}catch(_){}});for(const t of ['pointerup','pointercancel','lostpointercapture'])runBtn.addEventListener(t,()=>{running=false;runBtn.classList.remove('active')});
+const lightBtn=document.querySelector('#mobile-light');lightBtn.addEventListener('click',()=>{state.flashOn=!state.flashOn;flashlight.visible=state.flashOn;headGlow.intensity=state.flashOn?.5:.12;lightBtn.setAttribute('aria-pressed',String(state.flashOn))});
+const crouchBtn=document.querySelector('#mobile-crouch');crouchBtn.addEventListener('click',()=>{state.crouched=!state.crouched;crouchBtn.classList.toggle('active',state.crouched);crouchBtn.setAttribute('aria-pressed',String(state.crouched))});
+const interactBtn=document.querySelector('#mobile-interact');interactBtn.addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+let touchLook=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&state.started&&!state.ended){e.preventDefault();touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId)}catch(_){}}});canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touchLook&&touchLook.id===e.pointerId){const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;state.yaw-=dx*.006;state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch-dy*.005));touchLook.x=e.clientX;touchLook.y=e.clientY}});for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(!touchLook||e.pointerId===touchLook.id)touchLook=null});
+
+// Nearest-interaction ray manually tested against world props.
+function interact(){if(!state.started||state.ended||state.hiding)return;let nearest=null,nearestDist=99;
+ for(const o of [...tasks,...vents]){const d=Math.hypot(player.x-o.position.x,player.z-o.position.z);if(d<nearestDist&&d<2.2){nearest=o;nearestDist=d}}
+ for(const o of scene.children){if(o.userData?.hide){const d=Math.hypot(player.x-o.position.x,player.z-o.position.z);if(d<nearestDist&&d<2.2){nearest=o;nearestDist=d}}}
+ if(nearest?.userData?.hide){state.hiding=!state.hiding;showToast(state.hiding?'HIDDEN — NO NOISE':'OUT OF HIDING');return}
+ if(nearest?.userData?.vent){state.hiding=false;if(nearest.position.x<0)player.set(3.5,1.65,-11);else player.set(-13.5,1.65,-11);showToast('VENT ROUTE USED');state.noise=Math.max(state.noise,2);return}
+ if(nearest?.userData?.task&&!nearest.userData.done){state.holding=nearest;state.holdTime=0;ui.hold.classList.add('show');ui.holdText.textContent='HOLDING 0:07';showToast(nearest.userData.name)}}
+
+const switchPanel=box(3.55,1.2,-14.8,.45,.75,.18,mat(0x737567,.5));switchPanel.userData.switch=true;
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+// Light switch is also the E interaction nearest target.
+const switches=[switchPanel];
+
+function updateNoise(dt,moving,running){const target=moving?(running?4.25:state.crouched?.55:1.15):0;state.noise+=(target-state.noise)*Math.min(1,dt*(moving?4:2.2));if(running&&moving)state.spawnTimer+=dt;
+ if(moving&&!state.hiding){footstepTimer-=dt;if(footstepTimer<=0){sound(running?82:55,running?.06:.035,running?'triangle':'sine',running?.035:.018);footstepTimer=running?.32:.62}}
+ const bars=ui.noise.querySelectorAll('i');bars.forEach((b,i)=>b.classList.toggle('hot',state.noise>(i*.9)));const label=document.querySelector('#noise-state');label.textContent=state.noise>=4.65?'IMMEDIATE':state.noise>=3.7?'SEARCH':state.noise>=2?'LOUD':state.noise>=.8?'NOISE':'QUIET';label.className=state.noise>=3.7?(state.noise>=4.65?'danger':'search'):(state.noise>=.8?'loud':'');}
+
+function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;if(state.started&&!state.ended){
+ const forward=keys.has('w')||keys.has('arrowup')||touchMove.has('forward'),back=keys.has('s')||keys.has('arrowdown')||touchMove.has('back'),left=keys.has('a')||keys.has('arrowleft')||touchMove.has('left'),right=keys.has('d')||keys.has('arrowright')||touchMove.has('right');let mx=(right?1:0)-(left?1:0),mz=(forward?1:0)-(back?1:0);const len=Math.hypot(mx,mz)||1;mx/=len;mz/=len;const moving=(mx!==0||mz!==0)&&!state.hiding;const run=running||keys.has('shift');const speed=(state.crouched?1.25:(run?5.8:2.9));if(moving){const dx=(mx*Math.cos(state.yaw)-mz*Math.sin(state.yaw))*speed*dt,dz=(-mx*Math.sin(state.yaw)-mz*Math.cos(state.yaw))*speed*dt;let nx=player.x+dx,nz=player.z+dz;let blocked=false;for(const o of colliders){if(Math.abs(nx-o.x)<o.sx/2+.28&&Math.abs(nz-o.z)<o.sz/2+.28)blocked=true}if(!blocked){player.x=THREE.MathUtils.clamp(nx,-13.2,3.2);player.z=THREE.MathUtils.clamp(nz,-15.2,7.2)}}
+ state.walkTime+=dt*(moving?(run?1.5:.8):0);camera.position.set(player.x,player.y+(state.crouched?-.65:0)+Math.sin(state.walkTime*10)*(moving?.018:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(state.pitch,state.yaw,0);
+ updateNoise(dt,moving,run&&moving);
+ // Hold task while standing nearby; release cancels progress.
+ if(state.holding){const d=Math.hypot(player.x-state.holding.position.x,player.z-state.holding.position.z);if(d<2.2&&!state.hiding&&moving===false){state.holdTime+=dt;const pct=Math.min(1,state.holdTime/7);ui.hold.style.setProperty('--hold',`${pct*100}%`);ui.holdText.textContent=`HOLDING ${Math.ceil(7-state.holdTime).toString().padStart(2,'0')}:00`;if(pct>=1){state.holding.userData.done=true;state.keysObtained++;state.keys.add(state.keysObtained);state.holding.visible=false;state.holding.userData.lamp.visible=false;lockNodes[state.keysObtained-1].visible=false;ui.keyCount.innerHTML=`${state.keysObtained} <em>/ 5 KEYS</em>`;ui.lockCount.textContent=`${5-state.keysObtained} LOCK${5-state.keysObtained===1?'':'S'}`;showToast(`KEY ${state.keysObtained} ACQUIRED`);sound(660,.25,'triangle',.09);state.holding=null;ui.hold.classList.remove('show')}}else{state.holding=null;state.holdTime=0;ui.hold.classList.remove('show')}}
+ // Light switch interaction with E.
+ if(keys.has('e')&&state.started){let nearSwitch=Math.hypot(player.x-switchPanel.position.x,player.z-switchPanel.position.z);if(nearSwitch<1.8){state.houseLights=!state.houseLights;ceilingLights.forEach(l=>l.intensity=state.houseLights?2.2:0);showToast(state.houseLights?'HOUSE LIGHTS ON':'HOUSE LIGHTS OFF');keys.delete('e')}}
+ // Entity: silent safe, dark-green investigates sound, light-red starts immediate chase.
+ if(!state.hiding&&state.noise>3.7){entity.visible=true;state.searchTimer=0;if(state.noise>=4.65){state.spawnTimer=.5}}
+ if(entity.visible){const dist=Math.hypot(player.x-entity.position.x,player.z-entity.position.z);if(state.noise>=3.7||dist<4.2){const ex=player.x-entity.position.x,ez=player.z-entity.position.z,len=Math.hypot(ex,ez)||1;if(!state.hiding){entity.position.x+=ex/len*dt*(6.25+(state.noise>=4.65?2.8:1));entity.position.z+=ez/len*dt*(6.25+(state.noise>=4.65?2.8:1))}entity.rotation.y=Math.atan2(ex,ez);entity.position.y=Math.abs(Math.sin(now*.018))*-.03;if(dist<1.25&&!state.hiding)finishGame(false)}else{entity.visible=false}}
+ if(state.keysObtained===5&&Math.hypot(player.x-exit.position.x,player.z-player.z)<5&&player.z<-14.9)finishGame(true);
  }
- for(const b of impactBits){b.life-=dt;if(b.life>0){b.mesh.position.addScaledVector(b.v,dt);b.v.y-=4.6*dt;b.mesh.rotation.x+=dt*4;b.mesh.rotation.z+=dt*3;if(b.mesh.material?.transparent)b.mesh.material.opacity=Math.min(.8,b.life*.55)}else{scene.remove(b.mesh)}}
- for(let i=impactBits.length-1;i>=0;i--)if(impactBits[i].life<=0)impactBits.splice(i,1);
- const pos=dust.geometry.attributes.position;for(let i=0;i<dustCount;i++){let z=pos.getZ(i)+dt*(.4+Math.random()*.12);if(z>8)z=-178;pos.setZ(i,z)}pos.needsUpdate=true;
  renderer.render(scene,camera);
 }
 requestAnimationFrame(tick);
