@@ -23,20 +23,25 @@ floor(-5,8,18,.12);floor(-5,-2,18,.12);floor(-14,3,.12,10);wall(-5,8,18,.15);wal
 wall(-5,3,.15,10);wall(-10,3,7,.15);wall(0,3,7,.15);
 
 // Building details.
-for(const x of [-12,-8,-3,2]){for(const z of [-14,-8,0,6]){const carpet=box(x,.02,z,2.4,.025,3.2,mat(0x24291f));}}
+for(const x of [-12,-8,-3,2]){for(const z of [-14,-8,0,6]){box(x,.02,z,2.4,.025,3.2,mat(0x24291f),false);}}
 // Doors, locks and exit.
 const exit=new THREE.Group();exit.position.set(-5,0,-15.92);scene.add(exit);
 for(const x of [-1.15,1.15]){const p=box(exit.position.x+x,1.5,-15.91,.18,3,.18,trimMat);}
 const exitDoor=box(-5,1.45,-15.72,2.2,2.9,.16,woodMat);const lockNodes=[];
 for(let i=0;i<5;i++){const lock=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.08),mat(0x9b9b72,.35));lock.position.set(-5,2.72-i*.48,-15.58);lockNodes.push(lock);scene.add(lock)}
 
-// Props: desks, beds, closets, vents, switches, tasks.
+// Props: bedrooms, kitchen/dining furniture, storage and task stations.
 function propTable(x,z){box(x,.75,z,2.4,.12,1.1,woodMat);for(const dx of [-1,1])for(const dz of [-.45,.45])box(x+dx*.95,.37,z+dz*.48,.09,.75,.09,trimMat)}
-propTable(-11,-12);propTable(-7,5);propTable(-1,-12);
-function bed(x,z,side=0){box(x,.55,z,3.2,.35,5.2,woodMat);const mattress=box(x,.78,z,2.9,.28,4.8,clothMat);mattress.userData.hide=true;mattress.userData.label='HIDE IN BED'}
-bed(-12,-7);bed(1,6);
-function closet(x,z){const c=box(x,1.25,z,2,.2,2.6,woodMat);c.userData.hide=true;c.userData.label='HIDE IN CLOSET';box(x,1.25,z+.08,1.7,2.4,.08,darkMat);}
-closet(-12,0);closet(1,-7);
+function chair(x,z){box(x,.48,z,.72,.12,.72,woodMat);for(const dx of [-.27,.27])for(const dz of [-.27,.27])box(x+dx,.24,z+dz,.07,.48,.07,trimMat);box(x,.88,z+.29,.68,.72,.1,woodMat)}
+function cabinet(x,z,w=1.5,d=.65){box(x,.55,z,w,.95,d,woodMat);box(x,.55,z+d/2+.015,w*.88,.72,.035,trimMat,false);for(const dx of [-w*.22,w*.22]){const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),mat(0x9b8b61,.45));knob.position.set(x+dx,.58,z+d/2+.06);scene.add(knob)}}
+function bookshelf(x,z){box(x,1.15,z,1.6,2.2,.5,woodMat);for(const y of [.48,1.02,1.56,2.1])box(x,y,z+.03,1.48,.08,.48,trimMat);for(let row=0;row<3;row++)for(let i=0;i<5;i++){const book=box(x-.58+i*.28,.72+row*.54,z-.06,.19,.35,.34,mat([0x554b39,0x454d40,0x51413a,0x68604b][(i+row)%4]),false);}}
+function bedsideLamp(x,z){const stem=box(x,.98,z,.08,.48,.08,trimMat,false),shade=box(x,1.27,z,.42,.28,.42,mat(0x9a967a,.65,{color:0xb6a96e,i:.3}),false);const glow=new THREE.PointLight(0xd1bd7b,.28,3);glow.position.set(x,1.4,z);scene.add(glow)}
+propTable(-5,-12);chair(-5,-13.05);chair(-6.45,-12);propTable(-5,4);chair(-5,2.95);chair(-6.45,4);cabinet(2,-8.5,1.4,.65);cabinet(-7.7,-13.8,1.7,.7);bookshelf(-8,0);cabinet(2.7,.1,1.5,.65);
+function bed(x,z){box(x,.55,z,3.2,.35,5.2,woodMat);for(const dx of [-1.42,1.42])for(const dz of [-2.32,2.32])box(x+dx,.25,z+dz,.16,.5,.16,trimMat);const mattress=box(x,.78,z,2.9,.28,4.8,clothMat);mattress.userData.hide=true;mattress.userData.label='HIDE IN BED';box(x,.96,z+1.72,2.72,.12,1.15,mat(0x515344));box(x,.98,z-1.55,.92,.16,.64,mat(0x777765));box(x,.98,z-2.56,3.05,.95,.16,woodMat)}
+bed(-12,-11);bed(1,4);
+besideLamp(-13.25,-8.35);besideLamp(2.9,6.35);
+function closet(x,z){const c=box(x,1.25,z,2,.2,2.6,woodMat);c.userData.hide=true;c.userData.label='HIDE IN CLOSET';box(x,1.25,z+.08,1.7,2.4,.08,darkMat);box(x-.48,1.25,z+.14,.035,2.2,.06,trimMat,false);box(x+.48,1.25,z+.14,.035,2.2,.06,trimMat,false)}
+closet(-12,0);closet(2.5,-13.5);
 
 // Vents represented as grates which teleport between rooms.
 const vents=[];
@@ -67,8 +72,8 @@ for(let i=0;i<5;i++){const rib=new THREE.Mesh(new THREE.TorusGeometry(.5-i*.05,.
 entity.position.set(-8,0,-14);entity.visible=false;
 
 const state={started:false,ended:false,won:false,keys:new Set(),collected:0,flashOn:true,houseLights:true,crouched:false,hiding:false,noise:0,yaw:0,pitch:0,walkTime:0,holding:null,holdTime:0,spawnTimer:0,searchTimer:0,keysObtained:0};
-const SPAWN=new THREE.Vector3(-12,1.65,-3.8);const player=new THREE.Vector3(SPAWN.x,SPAWN.y,SPAWN.z);let last=performance.now(),toastTimer=0,audioCtx=null,masterGain=null,footstepTimer=0;
-function positionPlayerAtSpawn(){const candidates=[SPAWN,new THREE.Vector3(-11,1.65,-3.5),new THREE.Vector3(-12,1.65,-3.2),new THREE.Vector3(-10.5,1.65,-3.5),new THREE.Vector3(-13,1.65,-3.5)];for(const p of candidates){const blocked=colliders.some(o=>Math.abs(p.x-o.x)<o.sx/2+.32&&Math.abs(p.z-o.z)<o.sz/2+.32);if(!blocked){player.copy(p);return}}player.set(-12,1.65,-3.2)}
+const SPAWN=new THREE.Vector3(-12,1.65,-7.15);const player=new THREE.Vector3(SPAWN.x,SPAWN.y,SPAWN.z);let last=performance.now(),toastTimer=0,audioCtx=null,masterGain=null,footstepTimer=0;
+function positionPlayerAtSpawn(){const candidates=[SPAWN,new THREE.Vector3(-12,1.65,-7),new THREE.Vector3(-12,1.65,-7.4),new THREE.Vector3(-13,1.65,-7.15),new THREE.Vector3(-11,1.65,-7.15)];for(const p of candidates){const blocked=colliders.some(o=>Math.abs(p.x-o.x)<o.sx/2+.32&&Math.abs(p.z-o.z)<o.sz/2+.32);if(!blocked){player.copy(p);return}}player.copy(SPAWN)}
 const ui={intro:document.querySelector('#intro'),caught:document.querySelector('#caught'),won:document.querySelector('#won'),toast:document.querySelector('#toast'),objective:document.querySelector('#objective-text'),keyCount:document.querySelector('#collect-count'),lockCount:document.querySelector('#lock-count'),noise:document.querySelector('#noise-bars'),hold:document.querySelector('#hold-progress'),holdText:document.querySelector('#hold-text')};
 function showToast(s){ui.toast.textContent=s;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),1800)}
 function setupAudio(){if(audioCtx)return;try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();masterGain=audioCtx.createGain();masterGain.gain.value=.22;masterGain.connect(audioCtx.destination)}catch(_){}}
