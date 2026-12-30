@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>FIFA — World Match</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">FIFA</span><span>WORLD MATCH</span></div>
+      <div class="top-actions">
+        <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♪</button>
+        <button id="pauseBtn" class="icon-btn" aria-label="Pause game">Ⅱ</button>
+      </div>
+    </header>
+
+    <section id="menu" class="menu-screen">
+      <div class="menu-bg"></div>
+      <div class="menu-card">
+        <p class="eyebrow">QUICK MATCH</p>
+        <h1>Choose<br><em>your team</em></h1>
+        <div class="team-grid" id="teamGrid"></div>
+        <button id="playBtn" class="play-btn"><span>PLAY MATCH</span><b>→</b></button>
+      </div>
+      <div class="match-preview">
+        <div class="preview-copy">
+          <p>WORLD SERIES</p>
+          <div class="preview-score"><span id="previewHome">FR</span><b>VS</b><span id="previewAway">BR</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="game" class="game-screen hidden">
+      <canvas id="pitch"></canvas>
+      <div class="match-hud">
+        <div class="scoreboard">
+          <div class="team-side"><span id="hudHomeFlag">🇫🇷</span><b id="hudHome">FRA</b></div>
+          <strong id="hudScore">0 - 0</strong>
+          <div class="team-side"><b id="hudAway">BRA</b><span id="hudAwayFlag">🇧🇷</span></div>
+        </div>
+        <div id="clock">00:00</div>
+      </div>
+      <div id="goalBanner" class="goal-banner hidden">GOAL!</div>
+      <div id="pausePanel" class="pause-panel hidden">
+        <p>MATCH PAUSED</p>
+        <button id="resumeBtn">RESUME</button>
+        <button id="restartBtn">RESTART MATCH</button>
+        <button id="quitBtn">QUIT TO MENU</button>
+      </div>
+      <div id="touchControls" class="touch-controls">
+        <div class="dpad"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+        <div class="action-pad"><button id="passTouch" data-action="pass">PASS</button><button id="shootTouch" data-action="shoot">SHOOT</button></div>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
