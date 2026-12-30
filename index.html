@@ -49,9 +49,18 @@
         <button id="restartBtn">RESTART MATCH</button>
         <button id="quitBtn">QUIT TO MENU</button>
       </div>
+      <div id="staminaBar" class="stamina-bar"><span></span></div>
+      <div id="matchPanel" class="match-panel hidden"><p id="matchPanelTitle">HALF TIME</p><strong id="matchPanelScore">0 - 0</strong><div id="matchStats" class="match-stats"></div><button id="matchContinue">CONTINUE</button></div>
       <div id="touchControls" class="touch-controls">
-        <div class="dpad"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
-        <div class="action-pad"><button id="passTouch" data-action="pass">PASS</button><button id="shootTouch" data-action="shoot">SHOOT</button></div>
+        <div id="joystick" class="joystick"><div id="joystickKnob"></div></div>
+        <div class="action-pad">
+          <button id="switchTouch" class="utility-btn">SWITCH</button>
+          <button id="tackleTouch" class="utility-btn">TACKLE</button>
+          <button id="passTouch" data-action="pass">PASS</button>
+          <button id="throughTouch" data-action="through">THROUGH</button>
+          <button id="shootTouch" data-action="shoot">SHOOT</button>
+          <button id="sprintTouch" class="sprint-btn">SPRINT</button>
+        </div>
       </div>
     </section>
   </main>
